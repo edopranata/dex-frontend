@@ -439,6 +439,8 @@ export interface SelectionRow {
   avg_r: number | null
   r_trades: number
   drawdown_pct: number
+  /** Profit since the start (DEX auto-follow: this version's lots), % of the starting balance. */
+  return_pct: number
   all_versions: { closed: number; win_rate: number | null; avg_r: number | null }
   account_started_at: string | null
 }
@@ -461,6 +463,8 @@ export interface StrategySelectionRow {
   r_trades: number
   avg_pct: number | null
   drawdown_pct: number
+  /** Profit since the start (DEX auto-follow: this version's lots), % of the starting balance. */
+  return_pct: number
   started_at: string
 }
 
@@ -505,7 +509,7 @@ export interface StrategyPositionRow {
 }
 
 export interface Selection {
-  limits: { min_trades: number; min_win_rate: number; min_avg_r: number; max_drawdown_pct: number }
+  limits: { min_trades: number; min_return_pct: number; min_avg_r: number; max_drawdown_pct: number }
   version: string
   version_started_at: string | null
   accounts: SelectionRow[]

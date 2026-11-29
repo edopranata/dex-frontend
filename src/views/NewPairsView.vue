@@ -136,6 +136,7 @@ const exitLabel: Record<string, string> = {
   waktu: '24 jam',
   likuiditas: 'Likuiditas hilang',
   tanpa_data: 'Data hilang',
+  harga_tidak_valid: 'Harga tidak valid (tidak dihitung)',
 }
 
 const chainStrategy = ref('first_seen')

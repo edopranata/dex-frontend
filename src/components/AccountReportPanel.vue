@@ -31,6 +31,7 @@ const exitLabel: Record<LotExit, string> = {
   breakeven: 'Target lalu breakeven',
   stop_loss: 'Stop loss',
   signal_closed: 'Ditutup bersama sinyal',
+  sold_on_sell: 'Dijual saat analisa Sell',
   data_closure: 'Penutupan data',
   other: 'Lainnya',
 }

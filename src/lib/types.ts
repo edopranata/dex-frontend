@@ -354,7 +354,7 @@ export interface ChartMarker {
   tone?: 'up' | 'down'
 }
 
-export type LotExit = 'all_targets' | 'breakeven' | 'stop_loss' | 'signal_closed' | 'data_closure' | 'other'
+export type LotExit = 'all_targets' | 'breakeven' | 'stop_loss' | 'signal_closed' | 'sold_on_sell' | 'data_closure' | 'other'
 
 export interface AccountLot {
   id: number

@@ -44,6 +44,10 @@ function number(value: number, digits: number): string {
   return value.toLocaleString('id-ID', { maximumFractionDigits: digits })
 }
 
+function signedPct(value: number): string {
+  return `${value > 0 ? '+' : ''}${number(value, 2)}%`
+}
+
 function r(value: number | null): string {
   return value === null ? '–' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(2).replace('.', ',')}R`
 }
@@ -76,7 +80,8 @@ function day(iso: string | null | undefined): string {
             <th>Status</th>
             <th>Mulai dinilai</th>
             <th class="text-right!">Lot selesai</th>
-            <th class="text-right!">Profit</th>
+            <th class="text-right!">Profit terealisasi</th>
+            <th class="text-right!">Profit berjalan</th>
             <th class="text-right!">Win rate</th>
             <th class="text-right!">R per lot</th>
             <th class="text-right!">Drawdown</th>
@@ -99,7 +104,8 @@ function day(iso: string | null | undefined): string {
               <span class="text-muted">({{ a.wins }} menang · {{ a.even }} impas · {{ a.losses }} kalah)</span>
               <p v-if="a.open" class="text-muted">{{ a.open }} masih terbuka</p>
             </td>
-            <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ `${a.return_pct > 0 ? '+' : ''}${number(a.return_pct, 2)}%` }}</td>
+            <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ signedPct(a.return_pct) }}</td>
+            <td class="num text-right" :class="a.open ? changeClass(a.open_pct) : 'text-muted'">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
             <td class="num text-right">{{ rate(a.win_rate) }}</td>
             <td class="num text-right" :class="changeClass(a.avg_r)">{{ r(a.avg_r) }}</td>
             <td class="num text-right" :class="a.drawdown_pct >= selection.limits.max_drawdown_pct ? 'text-down' : 'text-muted'">{{ number(a.drawdown_pct, 2) }}%</td>
@@ -126,7 +132,8 @@ function day(iso: string | null | undefined): string {
             <th>Status</th>
             <th>Mulai</th>
             <th class="text-right!">Trade selesai</th>
-            <th class="text-right!">Profit</th>
+            <th class="text-right!">Profit terealisasi</th>
+            <th class="text-right!">Profit berjalan</th>
             <th class="text-right!">Win rate</th>
             <th class="text-right!">R per trade</th>
             <th class="text-right!">Hasil per trade</th>
@@ -151,7 +158,8 @@ function day(iso: string | null | undefined): string {
                 {{ a.open }} masih terbuka<template v-if="a.pending"> · {{ a.pending }} order limit</template>
               </p>
             </td>
-            <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ `${a.return_pct > 0 ? '+' : ''}${number(a.return_pct, 2)}%` }}</td>
+            <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ signedPct(a.return_pct) }}</td>
+            <td class="num text-right" :class="a.open ? changeClass(a.open_pct) : 'text-muted'">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
             <td class="num text-right">{{ rate(a.win_rate) }}</td>
             <td class="num text-right" :class="changeClass(a.avg_r)">
               {{ r(a.avg_r) }}
@@ -167,13 +175,15 @@ function day(iso: string | null | undefined): string {
     <p v-if="selection" class="flex items-start gap-2 text-xs text-muted">
       <AppIcon name="info" class="mt-0.5 h-4 w-4 shrink-0" />
       <span>
-        Aktif bila minimal {{ selection.limits.min_trades }} trade selesai, profit sejak mulai &gt; {{ number(selection.limits.min_return_pct, 1) }}% modal, rata-rata ≥
-        {{ r(selection.limits.min_avg_r) }} per trade (akun ber-stop), dan drawdown ekuitas &lt; {{ number(selection.limits.max_drawdown_pct, 1) }}%. Hasil setelah fee 0,3%, gas,
+        Aktif bila minimal {{ selection.limits.min_trades }} trade selesai, profit terealisasi sejak mulai &gt; {{ number(selection.limits.min_return_pct, 1) }}% modal, rata-rata ≥
+        {{ r(selection.limits.min_avg_r) }} per trade (akun ber-stop), dan drawdown terealisasi &lt; {{ number(selection.limits.max_drawdown_pct, 1) }}%. Hasil setelah fee 0,3%, gas,
         dan price impact. R = hasil bersih dibagi risiko awal (jumlah × jarak harga beli ke stop awal). Menang di atas +0,05R, impas antara −0,05R dan +0,05R;
         impas tetap dihitung di pembagi win rate. Akun auto-follow dinilai dari lot versi strategi sekarang ("Mulai dinilai" = sinyal pertama versi ini); kolom
         "Semua versi" hanya pembanding. Akun strategi menjalankan strategi long FutureSim di candle DEX sejak tanggal mulainya; akun tanpa stop (tren, martingale)
-        hanya punya hasil per trade dan dinilai dari profit serta drawdown. Profit auto-follow = hasil lot versi ini (termasuk yang terbuka) dibanding modal awal;
-        profit akun strategi = ekuitas sejak mulai. Win rate hanya ditampilkan, bukan syarat (pemilik 29 Nov 2026). Drawdown memakai ekuitas sejak awal akun dan ekuitas sekarang, termasuk posisi terbuka. Batas
+        hanya punya hasil per trade dan dinilai dari profit serta drawdown. Semua syarat hanya memakai lot dan
+        trade yang sudah selesai (pemilik 3 Des 2026): profit terealisasi = hasil bersih yang selesai (auto-follow: lot versi ini) dibanding modal awal, drawdown
+        terealisasi = turun terdalam modal + hasil itu, berurutan menurut waktu tutup. Profit berjalan (yang masih terbuka di harga sekarang, ditambah penjualan
+        sebagian lot yang belum selesai) hanya ditampilkan. Win rate hanya ditampilkan, bukan syarat (pemilik 29 Nov 2026). Batas
         diubah di Admin → Pengaturan → Seleksi akun.
       </span>
     </p>

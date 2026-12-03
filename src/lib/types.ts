@@ -439,8 +439,10 @@ export interface SelectionRow {
   avg_r: number | null
   r_trades: number
   drawdown_pct: number
-  /** Profit since the start (DEX auto-follow: this version's lots), % of the starting balance. */
+  /** Realized profit since the start (closed lots or trades only, owner 3 Dec 2026; auto-follow: this version's lots), % of the starting balance. */
   return_pct: number
+  /** What is still open adds at the current price (running, not judged), % of the starting balance. */
+  open_pct: number
   all_versions: { closed: number; win_rate: number | null; avg_r: number | null }
   account_started_at: string | null
 }
@@ -463,8 +465,10 @@ export interface StrategySelectionRow {
   r_trades: number
   avg_pct: number | null
   drawdown_pct: number
-  /** Profit since the start (DEX auto-follow: this version's lots), % of the starting balance. */
+  /** Realized profit since the start (closed lots or trades only, owner 3 Dec 2026; auto-follow: this version's lots), % of the starting balance. */
   return_pct: number
+  /** What is still open adds at the current price (running, not judged), % of the starting balance. */
+  open_pct: number
   started_at: string
 }
 

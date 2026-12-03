@@ -513,7 +513,7 @@ export interface StrategyPositionRow {
 }
 
 export interface Selection {
-  limits: { min_trades: number; min_return_pct: number; min_avg_r: number; max_drawdown_pct: number }
+  limits: { min_trades: number; min_return_pct: number; min_avg_r: number; max_drawdown_pct: number; max_open_loss_pct: number }
   version: string
   version_started_at: string | null
   accounts: SelectionRow[]

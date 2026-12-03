@@ -105,7 +105,7 @@ function day(iso: string | null | undefined): string {
               <p v-if="a.open" class="text-muted">{{ a.open }} masih terbuka</p>
             </td>
             <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ signedPct(a.return_pct) }}</td>
-            <td class="num text-right" :class="a.open ? changeClass(a.open_pct) : 'text-muted'">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
+            <td class="num text-right" :class="!a.open ? 'text-muted' : a.open_pct <= -selection.limits.max_open_loss_pct ? 'font-medium text-down' : changeClass(a.open_pct)">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
             <td class="num text-right">{{ rate(a.win_rate) }}</td>
             <td class="num text-right" :class="changeClass(a.avg_r)">{{ r(a.avg_r) }}</td>
             <td class="num text-right" :class="a.drawdown_pct >= selection.limits.max_drawdown_pct ? 'text-down' : 'text-muted'">{{ number(a.drawdown_pct, 2) }}%</td>
@@ -159,7 +159,7 @@ function day(iso: string | null | undefined): string {
               </p>
             </td>
             <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ signedPct(a.return_pct) }}</td>
-            <td class="num text-right" :class="a.open ? changeClass(a.open_pct) : 'text-muted'">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
+            <td class="num text-right" :class="!a.open ? 'text-muted' : a.open_pct <= -selection.limits.max_open_loss_pct ? 'font-medium text-down' : changeClass(a.open_pct)">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
             <td class="num text-right">{{ rate(a.win_rate) }}</td>
             <td class="num text-right" :class="changeClass(a.avg_r)">
               {{ r(a.avg_r) }}
@@ -183,7 +183,7 @@ function day(iso: string | null | undefined): string {
         hanya punya hasil per trade dan dinilai dari profit serta drawdown. Semua syarat hanya memakai lot dan
         trade yang sudah selesai (pemilik 3 Des 2026): profit terealisasi = hasil bersih yang selesai (auto-follow: lot versi ini) dibanding modal awal, drawdown
         terealisasi = turun terdalam modal + hasil itu, berurutan menurut waktu tutup. Profit berjalan (yang masih terbuka di harga sekarang, ditambah penjualan
-        sebagian lot yang belum selesai) hanya ditampilkan. Win rate hanya ditampilkan, bukan syarat (pemilik 29 Nov 2026). Batas
+        sebagian lot yang belum selesai) tidak menentukan status, kecuali rugi berjalan sedalam {{ number(selection.limits.max_open_loss_pct, 1) }}% modal atau lebih (akun gugur). Win rate hanya ditampilkan, bukan syarat (pemilik 29 Nov 2026). Batas
         diubah di Admin → Pengaturan → Seleksi akun.
       </span>
     </p>

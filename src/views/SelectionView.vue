@@ -90,7 +90,7 @@ function day(iso: string | null | undefined): string {
         </thead>
         <tbody>
           <tr v-for="a in selection.accounts" :key="a.key" class="hover:bg-panel-2/40">
-            <td class="font-medium">{{ a.label }}</td>
+            <td><RouterLink :to="{ name: 'account', params: { key: a.key } }" class="font-medium hover:text-brand">{{ a.label }}</RouterLink></td>
             <td class="text-xs">
               <span class="rounded px-1.5 py-0.5 font-medium whitespace-nowrap" :class="statusClass[a.status]">{{ statusLabel[a.status] }}</span>
               <p v-for="reason in a.reasons" :key="reason" class="mt-1 text-muted">{{ reason }}</p>
@@ -143,7 +143,7 @@ function day(iso: string | null | undefined): string {
         <tbody>
           <tr v-for="a in selection.strategy_accounts" :key="a.key" class="hover:bg-panel-2/40">
             <td>
-              <RouterLink :to="{ name: 'strategy-accounts', query: { account: a.key } }" class="font-medium hover:text-brand">{{ a.label }}</RouterLink>
+              <RouterLink :to="{ name: 'account', params: { key: a.key } }" class="font-medium hover:text-brand">{{ a.label }}</RouterLink>
               <span class="ml-2 rounded px-1.5 py-0.5 text-[10px] font-medium" :class="kindClass[a.kind]">{{ kindLabel[a.kind] }}</span>
             </td>
             <td class="text-xs">

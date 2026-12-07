@@ -83,6 +83,7 @@ function day(iso: string): string {
             <td>
               <span class="font-medium">{{ a.label }}</span>
               <span class="ml-2 rounded px-1.5 py-0.5 text-[10px] font-medium" :class="kindClass[a.kind]">{{ kindLabel[a.kind] }}</span>
+              <RouterLink :to="{ name: 'account', params: { key: a.key } }" class="ml-2 text-[11px] text-brand hover:underline" @click.stop>Halaman akun</RouterLink>
               <span v-if="!a.is_active" class="ml-1 text-[10px] text-muted">nonaktif</span>
             </td>
             <td class="text-xs whitespace-nowrap">{{ day(a.started_at) }}</td>

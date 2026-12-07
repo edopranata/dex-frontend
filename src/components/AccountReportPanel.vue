@@ -5,7 +5,8 @@ import Skeleton from '@/components/Skeleton.vue'
 import { usePolling } from '@/composables/usePolling'
 import { api } from '@/lib/api'
 import { changeClass, dateTime, price, usd } from '@/lib/format'
-import type { AccountLot, AccountReportData, LotExit } from '@/lib/types'
+import { lotExitLabel } from '@/lib/orders'
+import type { AccountLot, AccountReportData } from '@/lib/types'
 
 const props = defineProps<{ accountKey: string; version: string; view: 'summary' | 'lots' }>()
 
@@ -26,15 +27,7 @@ watch(
   },
 )
 
-const exitLabel: Record<LotExit, string> = {
-  all_targets: 'Semua target (TP3)',
-  breakeven: 'Target lalu breakeven',
-  stop_loss: 'Stop loss',
-  signal_closed: 'Ditutup bersama sinyal',
-  sold_on_sell: 'Dijual saat analisa Sell',
-  data_closure: 'Penutupan data',
-  other: 'Lainnya',
-}
+const exitLabel = lotExitLabel
 
 const reasonLabel: Record<string, string> = {
   position_limit: 'Slot posisi penuh',

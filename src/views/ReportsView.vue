@@ -495,7 +495,7 @@ const shadowRuleLabel: Record<string, string> = {
 
       <section v-if="account" class="card p-4">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 class="card-title">Akun: {{ account.label }}</h2>
+          <h2 class="card-title">Akun: {{ account.label }} <RouterLink :to="{ name: 'account', params: { key: account.key } }" class="ml-2 font-normal normal-case text-brand hover:underline">Halaman akun</RouterLink></h2>
           <div class="inline-flex rounded-lg border border-line bg-panel-2/60 p-0.5 text-xs" role="tablist" aria-label="Isi akun">
             <button
               v-for="t in accountTabs"

@@ -6,9 +6,9 @@ import { changeClass, pct, usd } from '@/lib/format'
 
 /**
  * Trading performance calendar of one DEX account (owner, 7 Dec 2026, as in FutureSim): realized USD per WIB day of a
- * month, a weekly column, the month's total split into profit and loss, and a short summary. A position counts on the
- * day it closed. Five cards and every day show the net result, the realized price move and the costs (fees, spread and
- * funding), which add up: net = price move - costs (owner, 7 Dec). Phones show the net in the cell; a tap shows the rest.
+ * month, a weekly column, cards for the month (net, costs, positions, average, open positions now). A position counts on the
+ * day it closed. The cards and every day show the net result, the realized price move and the costs (fees, gas and price
+ * impact), which add up: net = price move - costs (owner, 7 Dec). Phones show the net in the cell; a tap shows the rest.
  */
 const props = defineProps<{ accountKey: string }>()
 
@@ -16,8 +16,8 @@ interface Day { date: string; weekday: number; pnl: number; gross: number; costs
 interface Week { from: string; to: string; pnl: number; gross: number; costs: number; pct: number | null; positions: number }
 interface Calendar {
   month: string; first_month: string; current_month: string; today: string; total: number; total_pct: number | null; start_equity: number
-  gross: number; costs: number; profit: number; profit_positions: number; loss: number; loss_positions: number; days: Day[]; weeks: Week[]
-  summary: { positions: number; wins: number; losses: number; win_rate: number | null; best: { symbol: string; pnl: number } | null
+  gross: number; costs: number; open: { positions: number; pnl: number }; days: Day[]; weeks: Week[]
+  summary: { positions: number; wins: number; losses: number; win_rate: number | null; avg: number | null; best: { symbol: string; pnl: number } | null
     worst: { symbol: string; pnl: number } | null; days_up: number; days_down: number }
 }
 
@@ -96,26 +96,30 @@ const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
           <div class="text-xs text-muted">Profit net</div>
           <div class="num mt-1 text-2xl font-semibold" :class="changeClass(data.total)">{{ usd(data.total) }}</div>
           <div class="num text-xs" :class="changeClass(data.total)">{{ data.total_pct === null ? '–' : pct(data.total_pct) }} dari ekuitas awal bulan {{ usd(data.start_equity) }}</div>
+          <div class="num text-[11px] text-muted">gerak harga {{ usd(data.gross) }} − biaya {{ usd(data.costs) }}</div>
         </div>
         <div class="rounded-lg bg-panel-2 p-3 text-center">
-          <div class="text-xs text-muted">Total hasil terealisasi</div>
-          <div class="num mt-1 text-lg font-semibold" :class="changeClass(data.gross)">{{ usd(data.gross) }}</div>
-          <div class="text-xs text-muted">gerak harga, {{ data.summary.positions }} posisi</div>
-        </div>
-        <div class="rounded-lg bg-panel-2 p-3 text-center">
-          <div class="text-xs text-muted">Biaya terealisasi</div>
+          <div class="text-xs text-muted">Biaya</div>
           <div class="num mt-1 text-lg font-semibold">{{ usd(data.costs) }}</div>
           <div class="text-xs text-muted">fee, gas, dampak harga</div>
         </div>
         <div class="rounded-lg bg-panel-2 p-3 text-center">
-          <div class="text-xs text-muted">Untung terealisasi</div>
-          <div class="num mt-1 text-lg font-semibold text-up">{{ usd(data.profit) }}</div>
-          <div class="text-xs text-muted">{{ data.profit_positions }} posisi</div>
+          <div class="text-xs text-muted">Posisi selesai</div>
+          <div class="num mt-1 text-lg font-semibold">{{ data.summary.positions }}</div>
+          <div class="text-xs text-muted">{{ data.summary.win_rate === null ? 'belum ada' : `menang ${data.summary.win_rate}% · kalah ${data.summary.losses}` }}</div>
         </div>
         <div class="rounded-lg bg-panel-2 p-3 text-center">
-          <div class="text-xs text-muted">Rugi terealisasi</div>
-          <div class="num mt-1 text-lg font-semibold text-down">{{ usd(data.loss) }}</div>
-          <div class="text-xs text-muted">{{ data.loss_positions }} posisi</div>
+          <div class="text-xs text-muted">Rata-rata per posisi</div>
+          <div class="num mt-1 text-lg font-semibold" :class="changeClass(data.summary.avg)">{{ data.summary.avg === null ? '–' : usd(data.summary.avg) }}</div>
+          <div class="num text-xs text-muted">
+            <div v-if="data.summary.best">terbesar <span :class="changeClass(data.summary.best.pnl)">{{ usd(data.summary.best.pnl) }}</span> {{ data.summary.best.symbol }}</div>
+            <div v-if="data.summary.worst">terburuk <span class="text-down">{{ usd(data.summary.worst.pnl) }}</span> {{ data.summary.worst.symbol }}</div>
+          </div>
+        </div>
+        <div class="rounded-lg bg-panel-2 p-3 text-center">
+          <div class="text-xs text-muted">Profit berjalan (sekarang)</div>
+          <div class="num mt-1 text-lg font-semibold" :class="changeClass(data.open.pnl)">{{ usd(data.open.pnl) }}</div>
+          <div class="text-xs text-muted">{{ data.open.positions }} posisi terbuka</div>
         </div>
       </div>
 
@@ -161,15 +165,11 @@ const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
         </div>
       </div>
 
-      <div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs md:grid-cols-4">
-        <div><div class="text-muted">Posisi selesai</div><div class="num">{{ data.summary.positions }}<span v-if="data.summary.win_rate !== null" class="text-muted"> · menang {{ data.summary.win_rate }}%</span></div></div>
-        <div><div class="text-muted">Hari untung / rugi</div><div class="num">{{ data.summary.days_up }} / {{ data.summary.days_down }}</div></div>
-        <div><div class="text-muted">Untung terbesar</div><div class="num" :class="changeClass(data.summary.best?.pnl)">{{ data.summary.best ? `${usd(data.summary.best.pnl)} ${data.summary.best.symbol}` : '–' }}</div></div>
-        <div><div class="text-muted">Rugi terbesar</div><div class="num" :class="changeClass(data.summary.worst?.pnl)">{{ data.summary.worst ? `${usd(data.summary.worst.pnl)} ${data.summary.worst.symbol}` : '–' }}</div></div>
-      </div>
+      <p class="num mt-3 text-xs"><span class="text-muted">Hari untung / rugi bulan ini:</span> {{ data.summary.days_up }} / {{ data.summary.days_down }}</p>
       <p class="mt-3 text-[11px] text-muted">
         Hari dalam WIB. Posisi dihitung di hari ditutup (akun auto-follow: lot sinyal, seperti di Seleksi akun); posisi yang masih terbuka belum masuk.
-        Realisasi = gerak harga posisi yang ditutup; Biaya = fee dan gas, ditambah dampak harga di akun strategi (di akun auto-follow dampak harga sudah masuk di harga isian); Net = Realisasi − Biaya. Untung dan Rugi terealisasi membagi Realisasi per posisi (Untung + Rugi = Total hasil).
+        Realisasi = gerak harga posisi yang ditutup; Biaya = fee dan gas, ditambah dampak harga di akun strategi (di akun auto-follow dampak harga sudah masuk di harga isian); Net = Realisasi − Biaya.
+        Profit berjalan = posisi yang masih terbuka sekarang (sama dengan kartu Berjalan di atas), tidak terikat bulan yang dipilih.
         Persen = net terhadap ekuitas di awal hari, pekan, atau bulan itu. Di ponsel sel hanya menampilkan net; ketuk tanggal untuk rinciannya.
       </p>
     </div>

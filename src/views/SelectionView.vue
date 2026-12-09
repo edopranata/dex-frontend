@@ -82,6 +82,7 @@ function day(iso: string | null | undefined): string {
             <th class="text-right!">Lot selesai</th>
             <th class="text-right!">Profit terealisasi</th>
             <th class="text-right!">Profit berjalan</th>
+            <th class="text-right!">Rugi berjalan terdalam</th>
             <th class="text-right!">Win rate</th>
             <th class="text-right!">R per lot</th>
             <th class="text-right!">Drawdown</th>
@@ -106,6 +107,10 @@ function day(iso: string | null | undefined): string {
             </td>
             <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ signedPct(a.return_pct) }}</td>
             <td class="num text-right" :class="!a.open ? 'text-muted' : a.open_pct <= -selection.limits.max_open_loss_pct ? 'font-medium text-down' : changeClass(a.open_pct)">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
+            <td class="num text-right" :class="a.deepest_open_loss_pct >= selection.limits.max_open_loss_pct ? 'font-medium text-down' : a.deepest_open_loss_pct > 0 ? 'text-down' : 'text-muted'">
+              {{ a.deepest_open_loss_pct > 0 ? `−${number(a.deepest_open_loss_pct, 2)}%` : '–' }}
+              <p v-if="a.deepest_open_loss_at" class="text-xs text-muted">{{ day(a.deepest_open_loss_at) }}</p>
+            </td>
             <td class="num text-right">{{ rate(a.win_rate) }}</td>
             <td class="num text-right" :class="changeClass(a.avg_r)">{{ r(a.avg_r) }}</td>
             <td class="num text-right" :class="a.drawdown_pct >= selection.limits.max_drawdown_pct ? 'text-down' : 'text-muted'">{{ number(a.drawdown_pct, 2) }}%</td>
@@ -134,6 +139,7 @@ function day(iso: string | null | undefined): string {
             <th class="text-right!">Trade selesai</th>
             <th class="text-right!">Profit terealisasi</th>
             <th class="text-right!">Profit berjalan</th>
+            <th class="text-right!">Rugi berjalan terdalam</th>
             <th class="text-right!">Win rate</th>
             <th class="text-right!">R per trade</th>
             <th class="text-right!">Hasil per trade</th>
@@ -160,6 +166,10 @@ function day(iso: string | null | undefined): string {
             </td>
             <td class="num text-right font-medium" :class="changeClass(a.return_pct)">{{ signedPct(a.return_pct) }}</td>
             <td class="num text-right" :class="!a.open ? 'text-muted' : a.open_pct <= -selection.limits.max_open_loss_pct ? 'font-medium text-down' : changeClass(a.open_pct)">{{ a.open ? signedPct(a.open_pct) : '–' }}</td>
+            <td class="num text-right" :class="a.deepest_open_loss_pct >= selection.limits.max_open_loss_pct ? 'font-medium text-down' : a.deepest_open_loss_pct > 0 ? 'text-down' : 'text-muted'">
+              {{ a.deepest_open_loss_pct > 0 ? `−${number(a.deepest_open_loss_pct, 2)}%` : '–' }}
+              <p v-if="a.deepest_open_loss_at" class="text-xs text-muted">{{ day(a.deepest_open_loss_at) }}</p>
+            </td>
             <td class="num text-right">{{ rate(a.win_rate) }}</td>
             <td class="num text-right" :class="changeClass(a.avg_r)">
               {{ r(a.avg_r) }}
@@ -183,7 +193,7 @@ function day(iso: string | null | undefined): string {
         hanya punya hasil per trade dan dinilai dari profit serta drawdown. Semua syarat hanya memakai lot dan
         trade yang sudah selesai (pemilik 3 Des 2026): profit terealisasi = hasil bersih yang selesai (auto-follow: lot versi ini) dibanding modal awal, drawdown
         terealisasi = turun terdalam modal + hasil itu, berurutan menurut waktu tutup. Profit berjalan (yang masih terbuka di harga sekarang, ditambah penjualan
-        sebagian lot yang belum selesai) tidak menentukan status, kecuali rugi berjalan sedalam {{ number(selection.limits.max_open_loss_pct, 1) }}% modal atau lebih (akun gugur). Win rate hanya ditampilkan, bukan syarat (pemilik 29 Nov 2026). Batas
+        sebagian lot yang belum selesai) tidak menentukan status, kecuali rugi berjalan sedalam {{ number(selection.limits.max_open_loss_pct, 1) }}% modal atau lebih (akun gugur). Rugi berjalan terdalam = rugi berjalan paling dalam sejak mulai, dari snapshot ekuitas per 15 menit (auto-follow) dan per jam (akun strategi) dan nilai sekarang; hanya ditampilkan, belum menentukan status (pemilik 9 Des 2026). Win rate hanya ditampilkan, bukan syarat (pemilik 29 Nov 2026). Batas
         diubah di Admin → Pengaturan → Seleksi akun.
       </span>
     </p>

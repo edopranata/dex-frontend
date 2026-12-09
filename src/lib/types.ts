@@ -443,6 +443,9 @@ export interface SelectionRow {
   return_pct: number
   /** What is still open adds at the current price (running, not judged), % of the starting balance. */
   open_pct: number
+  /** Deepest running loss since the start (equity snapshots and now), positive % of the starting balance; shown only (owner 9 Dec 2026). */
+  deepest_open_loss_pct: number
+  deepest_open_loss_at: string | null
   all_versions: { closed: number; win_rate: number | null; avg_r: number | null }
   account_started_at: string | null
 }
@@ -469,6 +472,9 @@ export interface StrategySelectionRow {
   return_pct: number
   /** What is still open adds at the current price (running, not judged), % of the starting balance. */
   open_pct: number
+  /** Deepest running loss since the start (equity snapshots and now), positive % of the starting balance; shown only (owner 9 Dec 2026). */
+  deepest_open_loss_pct: number
+  deepest_open_loss_at: string | null
   started_at: string
 }
 
